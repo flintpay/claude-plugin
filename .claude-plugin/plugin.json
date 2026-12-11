@@ -1,0 +1,12 @@
+{
+  "name": "flintn",
+  "version": "0.1.0",
+  "description": "Integrate Flintn payments: API conventions, checkout, plans and client sessions, webhooks, transactions and sandbox testing, the bundled Flintn docs, and the Flintn sandbox MCP server.",
+  "author": {
+    "name": "Flintn",
+    "url": "https://flintn.com"
+  },
+  "homepage": "https://docs.flintn.com",
+  "repository": "https://github.com/flintpay/claude-plugin",
+  "keywords": ["flintn", "payments", "subscriptions", "checkout", "webhooks"]
+}

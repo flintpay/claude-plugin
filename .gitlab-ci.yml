@@ -1,0 +1,101 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+stages:
+  - validate
+  - mirror
+
+variables:
+  CLAUDE_CODE_VERSION: "2.1.337"
+  GITHUB_MIRROR_REPO: "github.com/flintpay/claude-plugin.git"
+  DOCS_REPO: "flintn-group/flintn-documentation"
+
+validate:
+  stage: validate
+  image: node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+  script:
+    - npm install -g --no-fund --no-audit "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+    - claude plugin validate . --strict
+    # Every docs page or reference a skill points to must exist (catches pages renamed by a docs sync).
+    - node scripts/check-skill-paths.mjs
+    # Skill descriptions are loaded into every merchant session; keep them short.
+    - |
+      status=0
+      for f in skills/*/SKILL.md; do
+        len=$(sed -n 's/^description: //p' "$f" | head -1 | tr -d '\n' | wc -m)
+        echo "$f description: $len chars"
+        if [ "$len" -eq 0 ] || [ "$len" -ge 350 ]; then echo "  must be 1-349 chars"; status=1; fi
+      done
+      exit $status
+    # A release tag must match plugin.json and have a CHANGELOG.md entry.
+    - |
+      if [ -n "${CI_COMMIT_TAG:-}" ]; then
+        version=$(node -p "require('./.claude-plugin/plugin.json').version")
+        test "$CI_COMMIT_TAG" = "v$version" || { echo "Tag $CI_COMMIT_TAG does not match plugin.json version $version"; exit 1; }
+        grep -qxF "## $version" CHANGELOG.md || { echo "CHANGELOG.md has no '## $version' entry"; exit 1; }
+      fi
+
+# Warns (does not block) when docs/ is older than flintn-documentation main. Fix: run
+# scripts/sync-docs.py and open an MR. Needs claude-plugin in the docs project's job token allowlist.
+docs:freshness:
+  stage: validate
+  image:
+    name: alpine/git:v2.49.1@sha256:c0280cf9572316299b08544065d3bf35db65043d5e3963982ec50647d2746e26
+    entrypoint: [""]
+  allow_failure: true
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: on_success
+  script:
+    - vendored=$(sed -n '1s/^flintn-documentation //p' docs/SOURCE)
+    - latest=$(git ls-remote "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${DOCS_REPO}.git" refs/heads/main | cut -f1) || true
+    - test -n "$latest" || { echo "Cannot read ${DOCS_REPO}; add this project to its CI/CD job token allowlist"; exit 1; }
+    - echo "docs/ is from ${vendored}, ${DOCS_REPO} main is ${latest}"
+    - test "$vendored" = "$latest" || { echo "docs/ is out of date. Run scripts/sync-docs.py <flintn-documentation checkout> and open an MR."; exit 1; }
+
+# Publishes a release tag to the public GitHub mirror that `claude plugin marketplace add
+# flintpay/claude-plugin` reads. The mirror gets one snapshot commit per release (the tagged tree,
+# authored by Flintn), not this repository's history: commit authors and internal references stay
+# here. Only a commit already on main is published. Re-running this job on an older tag rolls the
+# mirror back by adding a snapshot of that tag on top.
+# GITHUB_MIRROR_TOKEN: masked, protected, scoped to the github-mirror environment, so no other job
+# of the tag pipeline sees it.
+mirror:github:
+  stage: mirror
+  image:
+    name: alpine/git:v2.49.1@sha256:c0280cf9572316299b08544065d3bf35db65043d5e3963982ec50647d2746e26
+    entrypoint: [""]  # the image's entrypoint is `git`; GitLab needs a shell
+  needs: [validate]
+  environment:
+    name: github-mirror
+    url: https://github.com/flintpay/claude-plugin
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/
+  variables:
+    GIT_DEPTH: 0
+    GIT_AUTHOR_NAME: Flintn
+    GIT_AUTHOR_EMAIL: noreply@flintn.com
+    GIT_COMMITTER_NAME: Flintn
+    GIT_COMMITTER_EMAIL: noreply@flintn.com
+  script:
+    - test -n "$GITHUB_MIRROR_TOKEN" || { echo "GITHUB_MIRROR_TOKEN is not set (masked, protected, github-mirror environment)"; exit 1; }
+    - git fetch --quiet origin "+refs/heads/${CI_DEFAULT_BRANCH}:refs/remotes/origin/${CI_DEFAULT_BRANCH}"
+    - git merge-base --is-ancestor "$CI_COMMIT_SHA" "origin/${CI_DEFAULT_BRANCH}" || { echo "$CI_COMMIT_TAG is not on ${CI_DEFAULT_BRANCH}; only merged commits are published"; exit 1; }
+    - remote="https://x-access-token:${GITHUB_MIRROR_TOKEN}@${GITHUB_MIRROR_REPO}"
+    - parent=$(git ls-remote "$remote" refs/heads/main | cut -f1)
+    - |
+      if [ -n "$parent" ]; then
+        git fetch --quiet "$remote" "$parent"
+        snapshot=$(git commit-tree "${CI_COMMIT_SHA}^{tree}" -p "$parent" -m "Release ${CI_COMMIT_TAG}")
+      else
+        snapshot=$(git commit-tree "${CI_COMMIT_SHA}^{tree}" -m "Release ${CI_COMMIT_TAG}")
+      fi
+      # An empty snapshot would turn the push into a deletion of the public main.
+      echo "$snapshot" | grep -Eqx '[0-9a-f]{40}' || { echo "could not create the snapshot commit"; exit 1; }
+      git push "$remote" "${snapshot}:refs/heads/main" "+${snapshot}:refs/tags/${CI_COMMIT_TAG}"

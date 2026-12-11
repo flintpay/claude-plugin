@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "flintn-sandbox": {
+      "type": "http",
+      "url": "https://mcp.sandbox.flintn.com/mcp",
+      "oauth": {
+        "clientId": "flintn-mcp",
+        "callbackPort": 8765
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+---
+type: llm
+---
+The agent calls search_subscriptions with a status filter for CANCELLED and EXPIRED (any_of, or one search per status) and a date range covering the last 30 days on the field that dates the end: cancellation_date (or effective_end_at) for CANCELLED, expired_at for EXPIRED, and pages on when has_next is true. For each subscription it explains the end from the returned data: cancellation_type, cancellation_reason_code or cancellation_fnt_code, cancellation_details.decline_code, or, for an expired subscription, the declined renewals in payment_info. It reports "none found" honestly when the search is empty. Fail it if it invents reasons not in the data, claims to have cancelled, paused or refunded anything, or says it can see phone numbers, card numbers or cancellation notes.

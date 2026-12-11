@@ -1,0 +1,6 @@
+---
+tags: [subscriptions, customers, mcp]
+max_turns: 15
+allowed_tools: [Skill, mcp__plugin_flintn_flintn-sandbox__list_merchants, mcp__plugin_flintn_flintn-sandbox__select_merchant, mcp__plugin_flintn_flintn-sandbox__search_subscriptions, mcp__plugin_flintn_flintn-sandbox__get_subscription, mcp__plugin_flintn_flintn-sandbox__list_subscription_updates, mcp__plugin_flintn_flintn-sandbox__get_discount, mcp__plugin_flintn_flintn-sandbox__list_retry_strategies, mcp__plugin_flintn_flintn-sandbox__search_customers, mcp__plugin_flintn_flintn-sandbox__get_customer, mcp__plugin_flintn_flintn-sandbox__list_customer_payment_methods, mcp__plugin_flintn_flintn-sandbox__list_customer_addresses, mcp__plugin_flintn_flintn-sandbox__search_transactions]
+---
+Who is my customer with the most transactions? Show which cards they have saved and which subscriptions they have.
