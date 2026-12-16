@@ -1,6 +1,6 @@
 {
   "name": "flintn",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Integrate Flintn payments: API conventions, checkout, plans and client sessions, webhooks, transactions and sandbox testing, the bundled Flintn docs, and the Flintn sandbox and production MCP servers.",
   "author": {
     "name": "Flintn",

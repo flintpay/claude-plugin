@@ -45,8 +45,9 @@ dashboard account in its environment:
 
 Say which environment you mean ("on sandbox, create a plan…", "on prod, find the transaction…").
 Tool names carry the server, so every call and every permission prompt shows where it goes.
-Claude Code asks you before every `flintn-prod` call, whatever your permission mode: the plugin
-ships a hook for that.
+On `flintn-prod`, reads (`get_*`, `list_*`, `search_*`, `simulate_routing`) run without a
+prompt; Claude Code asks you before every other call, whatever your permission mode. The plugin
+ships a hook for that, keyed to the tools the server marks read-only.
 
 Installing the plugin opens no login window. Claude Code connects to both servers when a session
 starts and reports each one as needing authentication until you sign in. Run `/mcp`, select a

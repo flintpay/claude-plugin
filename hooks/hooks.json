@@ -1,9 +1,18 @@
 {
-  "description": "Ask the user before every call to a Flintn production MCP tool, whatever the permission mode.",
+  "description": "Flintn production MCP tools: reads run without a prompt, every other call asks the user first, whatever the permission mode.",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__.*flintn[-_]prod__.*",
+        "matcher": "mcp__.*flintn[-_]prod__(get_(?!report_download_url$)|list_|search_|simulate_routing$)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecisionReason\":\"Flintn production read: changes nothing.\"}}'"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*flintn[-_]prod__(?!get_(?!report_download_url$)|list_|search_|simulate_routing$)",
         "hooks": [
           {
             "type": "command",

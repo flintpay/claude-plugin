@@ -3,6 +3,12 @@
 What changed for merchants in each release. The tag `vX.Y.Z` must match `version` in
 `.claude-plugin/plugin.json` and a `## X.Y.Z` heading here.
 
+## 0.2.1
+
+- `flintn-prod` reads (`get_*`, `list_*`, `search_*`, `simulate_routing`) no longer ask for
+  permission; creating, changing and activating anything, testing a webhook, switching the
+  merchant and report download links still ask before every call.
+
 ## 0.2.0
 
 - New `flintn-prod` MCP server (`https://mcp.flintn.com/mcp`) next to `flintn-sandbox`: the same
