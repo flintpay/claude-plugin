@@ -2,8 +2,8 @@
 
 Helps Claude Code integrate [Flintn](https://flintn.com) payments correctly: skills that encode the
 Flintn API rules (checked against the Flintn code), the Flintn docs and OpenAPI spec bundled for
-offline lookup, and a connection to the Flintn sandbox MCP server so Claude can create test plans
-and client sessions and inspect sandbox transactions.
+offline lookup, and connections to the Flintn MCP servers so Claude can create plans and client
+sessions and inspect transactions, on sandbox or on production.
 
 ## Install
 
@@ -33,16 +33,30 @@ claude plugin install flintn@flintn
 Claude loads a skill when the task needs it; you can also call one directly, for example
 `/flintn:flintn-testing`. The skills point Claude to the bundled docs in `docs/` for details.
 
-## Flintn sandbox MCP server
+## Flintn MCP servers
 
-The plugin also configures the `flintn-sandbox` MCP server (`https://mcp.sandbox.flintn.com/mcp`).
-It works on sandbox only and acts as you, with your sandbox dashboard permissions.
+The plugin configures two MCP servers. Each acts as you, with the permissions of your Flintn
+dashboard account in its environment:
 
-Installing the plugin opens no login window. Claude Code connects to the server when a session
-starts and reports that `flintn-sandbox` needs authentication. Run `/mcp`, select `flintn-sandbox`
-and sign in with your sandbox dashboard account in the browser window that opens. Claude Code
-receives the login on `http://localhost:8765/callback`, so that port must be free during sign-in.
-Non-interactive runs (`claude -p`) cannot sign in: log in once from an interactive session first.
+| Server | URL | Environment |
+|--------|-----|-------------|
+| `flintn-sandbox` | `https://mcp.sandbox.flintn.com/mcp` | sandbox: test data, Stripe test cards |
+| `flintn-prod` | `https://mcp.flintn.com/mcp` | production: live merchant data and real money |
+
+Say which environment you mean ("on sandbox, create a plan…", "on prod, find the transaction…").
+Tool names carry the server, so every call and every permission prompt shows where it goes.
+Claude Code asks you before every `flintn-prod` call, whatever your permission mode: the plugin
+ships a hook for that.
+
+Installing the plugin opens no login window. Claude Code connects to both servers when a session
+starts and reports each one as needing authentication until you sign in. Run `/mcp`, select a
+server and sign in with your dashboard account for that environment in the browser window that
+opens. Sign in to one server at a time: Claude Code receives the login on
+`http://localhost:8765/callback`, so that port must be free during sign-in. Non-interactive runs
+(`claude -p`) cannot sign in: log in once from an interactive session first.
+
+To work with one environment only, select the other server in `/mcp` and turn it off. Claude Code
+remembers that per project.
 
 ## Development
 

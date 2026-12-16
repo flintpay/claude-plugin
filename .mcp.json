@@ -7,6 +7,14 @@
         "clientId": "flintn-mcp",
         "callbackPort": 8765
       }
+    },
+    "flintn-prod": {
+      "type": "http",
+      "url": "https://mcp.flintn.com/mcp",
+      "oauth": {
+        "clientId": "flintn-mcp",
+        "callbackPort": 8765
+      }
     }
   }
 }

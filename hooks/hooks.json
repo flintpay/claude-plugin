@@ -1,0 +1,16 @@
+{
+  "description": "Ask the user before every call to a Flintn production MCP tool, whatever the permission mode.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*flintn[-_]prod__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"Flintn PRODUCTION: this acts on live merchant data and real money.\"}}'"
+          }
+        ]
+      }
+    ]
+  }
+}

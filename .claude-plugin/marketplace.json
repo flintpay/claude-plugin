@@ -9,7 +9,7 @@
     {
       "name": "flintn",
       "source": "./",
-      "description": "Integrate Flintn payments with Claude Code: skills for the API, checkout, subscriptions, webhooks, transactions and sandbox testing, the Flintn docs, and the sandbox MCP server."
+      "description": "Integrate Flintn payments with Claude Code: skills for the API, checkout, subscriptions, webhooks, transactions and sandbox testing, the Flintn docs, and the sandbox and production MCP servers."
     }
   ]
 }

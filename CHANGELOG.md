@@ -3,8 +3,11 @@
 What changed for merchants in each release. The tag `vX.Y.Z` must match `version` in
 `.claude-plugin/plugin.json` and a `## X.Y.Z` heading here.
 
-## Unreleased
+## 0.2.0
 
+- New `flintn-prod` MCP server (`https://mcp.flintn.com/mcp`) next to `flintn-sandbox`: the same
+  tools on production. Pick the environment in your request; Claude Code asks before every
+  production call.
 - The `flintn-sandbox` MCP server reads subscriptions (with plan changes, discounts and retry
   strategies) and customers (with saved payment methods and addresses); `flintn-plans-and-sessions`
   says which tool answers which question.

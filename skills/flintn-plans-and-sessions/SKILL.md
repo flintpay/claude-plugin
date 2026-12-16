@@ -77,7 +77,7 @@ Each change sends a webhook (`SUBSCRIPTION_CANCELLATION_SCHEDULED`, `SUBSCRIPTIO
 
 ## Looking up subscriptions and customers (MCP)
 
-With the plugin's `flintn-sandbox` MCP server connected, answer questions about the merchant's own subscriptions and customers with its read tools, after `select_merchant`:
+With the plugin's MCP server for the environment the user asks about connected (`flintn-sandbox` or `flintn-prod`), answer questions about the merchant's own subscriptions and customers with its read tools, after `select_merchant`:
 
 | Question | Tool |
 |---|---|
