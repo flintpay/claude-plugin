@@ -2,6 +2,11 @@
 
 Releases of `flintn-checkout`, newest first.
 
+## 0.0.34 — December 15, 2026
+
+* **Page addresses.** The SDK sends the address of the checkout page and of the page that led to it with the payment. Airwallex uses them in its risk checks. Hosted Fields and express buttons read them when the customer pays, the prebuilt checkout when the iframe loads. No code change. Without the SDK, send `pageContext` in `WIDGET_CONFIG`. See [Page addresses](README.md#page-addresses).
+* **Pix values.** New `method: 'PIX'`, attempt event `PIX_QR_DISPLAYED`, reason `PIX_QR_EXPIRED` and `view: 'PIX'`. They come only from sessions that offer Pix. If your code checks these values against a fixed list, add them. See [Events and results](events-and-results.md#paymentattempt).
+
 ## 0.0.33 — November 24, 2026
 
 * **Terms consent.** When the session has [`terms_consent`](form-fields.md#terms-consent), the checkout shows a checkbox with links to your terms and privacy policy. If consent is required, the checkout does not pay until the customer selects it.

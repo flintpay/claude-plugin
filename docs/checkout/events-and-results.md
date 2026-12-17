@@ -96,18 +96,19 @@ All events carry `timestamp` (epoch ms at emit) and `clientSessionId` (when know
 
 ### All events
 
-`onEvent` sends 17 events. Each `event` value belongs to one `type` only. To count events in analytics, group them by `type` and `event`.
+`onEvent` sends 18 events. Each `event` value belongs to one `type` only. To count events in analytics, group them by `type` and `event`.
 
 | `type` | `event` | When |
 |---|---|---|
 | `PAYMENT_ATTEMPT_EVENT` | [`INITIATED`](#paymentattempt) | Pay or a wallet button clicked, validation passed |
 | `PAYMENT_ATTEMPT_EVENT` | [`THREE_DS_INITIATED`](#paymentattempt) | 3DS challenge opening |
+| `PAYMENT_ATTEMPT_EVENT` | [`PIX_QR_DISPLAYED`](#paymentattempt) | Pix QR code on screen |
 | `PAYMENT_ATTEMPT_EVENT` | [`AUTHORIZED`](#paymentattempt) | Authorization succeeded |
 | `PAYMENT_ATTEMPT_EVENT` | [`SOFT_DECLINE`](#paymentattempt) | Declined, the customer can retry |
 | `PAYMENT_ATTEMPT_EVENT` | [`HARD_DECLINE`](#paymentattempt) | Declined, this card will not succeed |
 | `PAYMENT_ATTEMPT_EVENT` | [`CANCELLED`](#paymentattempt) | Wallet sheet, PayPal popup or 3DS dialog closed |
 | `PAYMENT_ATTEMPT_EVENT` | [`NETWORK_ERROR`](#paymentattempt) | Request failed, wallet SDK failed or status unknown |
-| `PAYMENT_UI_EVENT` | [`FORM_ENTERED`](#navigation) | Customer opened the card form (LIST, RADIO) |
+| `PAYMENT_UI_EVENT` | [`FORM_ENTERED`](#navigation) | Customer opened the card form (LIST, RADIO) or the Pix form |
 | `PAYMENT_UI_EVENT` | [`FORM_EXITED`](#navigation) | Customer went back to the express view (LIST, RADIO) |
 | `PAYMENT_UI_EVENT` | [`FIELD_FOCUSED`](#field-focus) | A form field got focus |
 | `PAYMENT_METHOD_EVENT` | [`METHOD_DISPLAYED`](#paymentmethodevent) | Wallet button rendered and clickable |
@@ -141,8 +142,9 @@ interface PaymentAttempt {
     | 'SOFT_DECLINE'
     | 'HARD_DECLINE'
     | 'CANCELLED'
-    | 'NETWORK_ERROR';
-  method: 'PAYMENT_CARD' | 'GOOGLE_PAY' | 'APPLE_PAY' | 'PAYPAL' | 'PAYPAL_PAY_LATER' | 'BANK_ACCOUNT' | 'OTHER';
+    | 'NETWORK_ERROR'
+    | 'PIX_QR_DISPLAYED';
+  method: 'PAYMENT_CARD' | 'GOOGLE_PAY' | 'APPLE_PAY' | 'PAYPAL' | 'PAYPAL_PAY_LATER' | 'PIX' | 'BANK_ACCOUNT' | 'OTHER';
   paymentId?: string;       // set once a payment exists (authorization response, 3DS, PayPal approval)
   code?: string;            // FNT-EC payment outcome code
   message?: string;         // merchant-facing message for the code
@@ -168,6 +170,7 @@ interface PaymentAttempt {
 |---|---|---|
 | `INITIATED` | Validation passed, the attempt starts | No |
 | `THREE_DS_INITIATED` | The 3DS challenge opens | No |
+| `PIX_QR_DISPLAYED` | The Pix QR code is on screen. `AUTHORIZED` follows when the customer pays. An expired or voided QR code ends the attempt as `CANCELLED` with `reason: 'PIX_QR_EXPIRED'`, and the checkout offers a new one with a new `INITIATED` | No |
 | `AUTHORIZED` | Authorization succeeded | Yes, `PAYMENT_SUCCESS` |
 | `SOFT_DECLINE` | `decline_type: SOFT_DECLINE`. The customer can retry | When the decline is final, see [the table above](#paymentresult) |
 | `HARD_DECLINE` | `decline_type: HARD_DECLINE`. This card will not succeed | When the decline is final, see [the table above](#paymentresult) |
@@ -201,6 +204,12 @@ The value is always an upper-case code (`^[A-Z][A-Z0-9_]{2,63}$`). Any other val
 | `INVALID_RESPONSE` | Express buttons: empty answer from Flintn, or no PayPal setup token in it |
 | Payment status, e.g. `PENDING`, `FAILED` | Authorization returned neither success, decline nor 3DS. Also an unapproved Pay Later order |
 | `UNKNOWN` | Cause unknown or not a code |
+
+**Pix**
+
+| `reason` | Meaning |
+|---|---|
+| `PIX_QR_EXPIRED` | The QR code expired or the payment was voided before the customer paid (`CANCELLED`) |
 
 **3DS** (Card, Apple Pay, Google Pay. PayPal never starts a 3DS challenge.)
 
@@ -255,7 +264,7 @@ type PaymentUI = PaymentUINavigation | PaymentUIFieldFocus;
 interface PaymentUINavigation {
   type: 'PAYMENT_UI_EVENT';
   event: 'FORM_ENTERED' | 'FORM_EXITED';
-  view: 'EXPRESS' | 'CARD';      // the view that became active
+  view: 'EXPRESS' | 'CARD' | 'PIX'; // the view that became active
   timestamp: number;
   clientSessionId?: string;
 }
@@ -274,12 +283,13 @@ interface PaymentUIFieldFocus {
 
 ### Navigation
 
-Only the LIST and RADIO [form variants](configuration-and-styling.md#form-variants) send these events, and not with `expressButtons: false`.
+Only the LIST and RADIO [form variants](configuration-and-styling.md#form-variants) send these events, and not with `expressButtons: false`. Exception: a session that offers Pix sends `FORM_ENTERED` with `view: 'PIX'` in every variant, also with `expressButtons: false`.
 
 | `event` | When | `view` |
 |---|---|---|
 | `FORM_ENTERED` | "Credit or Debit Card" button or "Card payment" radio | `CARD` |
 | `FORM_EXITED` | Back arrow or "Fast checkout" radio | `EXPRESS` |
+| `FORM_ENTERED` | "Pix" button or "Pix" radio, on a session that offers Pix | `PIX` |
 
 ### Field focus
 

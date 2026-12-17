@@ -17,7 +17,7 @@ You build:
 
 You do not create API keys, change the database schema, or add business logic inside the webhook handler. Plans are created only if the user asks (step 5).
 
-The full reference prompt, with every code sample, is `../../docs/get-started/quickstarts/ai-integration/README.md`. Read it before generating code. The skills `flintn-checkout`, `flintn-plans-and-sessions`, `flintn-webhooks` and `flintn-api-conventions` hold the rules; the skills are checked against the Flintn code, so where they disagree with the bundled docs, the skills win.
+The full reference prompt, with every code sample, is `../flintn-integrate/references/integration-prompt.md`. Read it before generating code. The skills `flintn-checkout`, `flintn-plans-and-sessions`, `flintn-webhooks` and `flintn-api-conventions` hold the rules; the skills are checked against the Flintn code, so where they disagree with the bundled docs, the skills win.
 
 ## 1. Detect from the codebase, do not ask
 

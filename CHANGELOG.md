@@ -3,6 +3,13 @@
 What changed for merchants in each release. The tag `vX.Y.Z` must match `version` in
 `.claude-plugin/plugin.json` and a `## X.Y.Z` heading here.
 
+## 0.2.2
+
+- Bundled docs refreshed: the AI section is now one page about the Flintn MCP servers and this
+  plugin, with every MCP tool listed; checkout pages and product updates are current.
+- `/flintn:flintn-integrate` keeps its full reference prompt inside the skill, so it no longer
+  depends on the docs page that held it.
+
 ## 0.2.1
 
 - `flintn-prod` reads (`get_*`, `list_*`, `search_*`, `simulate_routing`) no longer ask for

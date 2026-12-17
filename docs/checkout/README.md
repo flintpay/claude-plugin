@@ -20,6 +20,23 @@ Custom card form with wallets: the [complete recipe](express-buttons.md#custom-c
 * [Results](events-and-results.md) in `onPayment`, attempts in `onEvent`.
 * Confirm payments by [webhook](../webhooks/README.md), not the browser.
 * With a CSP header, add the [Flintn entries](content-security-policy.md).
+* The [page addresses](#page-addresses) go with the payment.
+
+## Page addresses
+
+The checkout sends two addresses with each payment: the checkout page (`window.location`) and the page that led to it (`document.referrer`). Airwallex uses them in its risk checks. Other payment providers do not get them. You do not configure anything.
+
+| Rule | Details |
+|---|---|
+| When the checkout reads them | Hosted Fields and express buttons: when the customer pays. Prebuilt checkout and iframe without the SDK: once, when the iframe loads. If your page changes its route without a reload, the payment carries the address the iframe loaded on |
+| Query string and fragment | Always removed |
+| Path of the referring page | Kept only when that page is on the same host as the checkout page. For another host, only the origin is sent (`https://other.example`) |
+| Path of your checkout page | Sent as it is. Keep personal data out of the paths of your pages |
+| Length | A checkout page address longer than 2048 characters and a referring address longer than 500 characters are not sent. When the checkout page address is not sent, only the origin of the referring page is sent |
+
+A missing address does not stop the payment.
+
+Since `flintn-checkout` 0.0.34. With an older SDK, the prebuilt checkout and Hosted Fields send only the origin of your site, and express buttons send no address. Without the SDK, send [`pageContext`](iframe-without-sdk.md#page-addresses) in `WIDGET_CONFIG`.
 
 ## Reference
 

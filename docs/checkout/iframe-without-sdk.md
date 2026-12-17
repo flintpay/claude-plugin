@@ -51,7 +51,14 @@ const config = {
 async function sendConfig() {
   const { client_session_id } = await clientSession;
   iframe.contentWindow?.postMessage(
-    { type: 'WIDGET_CONFIG', payload: { ...config, clientSessionId: client_session_id } },
+    {
+      type: 'WIDGET_CONFIG',
+      payload: {
+        ...config,
+        clientSessionId: client_session_id,
+        pageContext: { pageUrl: window.location.href, referrerUrl: document.referrer || null },
+      },
+    },
     ORIGIN,
   );
 }
@@ -60,6 +67,8 @@ iframe.addEventListener('load', sendConfig);
 ```
 
 Target origin: always `ORIGIN`, never `'*'`.
+
+`pageContext` is optional: see [Page addresses](#page-addresses).
 
 ### Handle messages
 
@@ -139,6 +148,17 @@ window.addEventListener('message', handleMessage);
 | `TERMS_CONSENT` | The customer changed the [terms consent](form-fields.md#terms-consent) checkbox | `{ agreed: boolean }` |
 
 `event.data` is untrusted: validate `event` and `method` against [Events and results](events-and-results.md) before forwarding to analytics or UI (the SDK does this).
+
+## Page addresses
+
+Add `pageContext` to the `WIDGET_CONFIG` payload to send the [page addresses](README.md#page-addresses) with the payment. Without it, the payment carries only the origin of your site.
+
+| Field | Type | Description |
+|---|---|---|
+| `pageContext.pageUrl` | `string \| null` | Address of the checkout page. The iframe uses it only when its origin is your page's origin, port included |
+| `pageContext.referrerUrl` | `string \| null` | Address of the page that led to the checkout page |
+
+The iframe removes the query string and the fragment from both, and sends only the origin of a referring page on another host. Each `WIDGET_CONFIG` replaces the previous one, so send `pageContext` in each.
 
 ## Iframe attributes
 

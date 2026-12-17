@@ -14,6 +14,7 @@ Passed to `createFlintNPayment` / `useFlintNPayment`, or as the `WIDGET_CONFIG` 
 | `placeholders` | [`FormPlaceholders`](#formplaceholders) | No | — | Per-field placeholders |
 | `successRedirectUrl` | `string` | No | — | Redirect ~5 s after the success screen. The SDK follows it only to your page's origin or this URL's origin |
 | `expressButtons` | `boolean` | No | `true` | `false`: card form only, wallets via [express buttons](express-buttons.md); `LIST` and `RADIO` ignored |
+| `pageContext` | `{ pageUrl, referrerUrl }` | No | — | [Iframe without the SDK](iframe-without-sdk.md#page-addresses) only. The SDK sets it itself |
 
 `origin` is a top-level SDK option (or `postMessage` target), not part of `config`.
 
@@ -32,6 +33,7 @@ Shown and required fields come from the client session: [Checkout form fields](f
 | `placeholders` | Yes | Yes | No — per-field `placeholder` | No |
 | `successRedirectUrl` | Yes | Yes (handle `REDIRECT`) | No | No |
 | `expressButtons` | Yes | Yes (hide only) | No | No |
+| `pageContext` | Set by the SDK | Yes | Set by the SDK | Set by the SDK |
 
 ## FormFields
 

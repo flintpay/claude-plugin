@@ -38,8 +38,8 @@ Hosted checkout for cards and wallets, subscriptions with automatic retries, and
 
 ## Build with an AI tool
 
-* [Integrate with AI (Beta)](get-started/quickstarts/ai-integration/README.md): a prompt that wires Flintn into your codebase.
-* [Give your AI tool the docs](get-started/quickstarts/ai-integration/README.md#give-your-ai-tool-the-docs): MCP server and Markdown pages.
+* [AI: MCP and Claude Code plugin (Beta)](get-started/quickstarts/ai-integration/README.md): connect Claude Code to your Flintn account and ask about transactions, subscriptions, plans and routing.
+* [Other AI tools](get-started/quickstarts/ai-integration/README.md#other-ai-tools): the docs MCP server and Markdown pages.
 
 ## Support
 

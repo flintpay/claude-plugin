@@ -9,9 +9,10 @@
 * [Glossary](get-started/glossary.md)
 * [Quickstart: subscription payments](get-started/quickstarts/subscription-payments.md)
 * [Quickstart: one-time payments](get-started/quickstarts/one-time-payments.md)
-* [Integrate with AI (Beta)](get-started/quickstarts/ai-integration/README.md)
+* [AI: MCP and Claude Code plugin (Beta)](get-started/quickstarts/ai-integration/README.md)
 * [Testing](get-started/testing.md)
 * [Something's not working?](get-started/troubleshooting.md)
+* [Product updates](get-started/product-updates.md)
 
 ## Checkout
 
