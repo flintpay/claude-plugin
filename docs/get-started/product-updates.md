@@ -32,6 +32,14 @@ _Where to find it:_ Risk control › Allow/Block lists .
 
 **Shorter action labels.** Buttons in side panels now read Update, Cancel, Reschedule, Delete and Duplicate, so they no longer wrap. The fraud warnings tab is titled Alerts.
 
+**AI integration**
+
+<figure><img src="../.gitbook/assets/claude-code-plugin-demo (1).gif" alt=""><figcaption></figcaption></figure>
+
+**Flintn plugin and MCP for Claude Code (Beta).** Connect Claude Code to your Flintn account and work in plain language: look up transactions, subscriptions and customers, pull reports, create plans, build and simulate routing, and test webhook endpoints. Sandbox and production are separate servers, Claude acts with your dashboard permissions, and on production it asks for your approval before every change. We plan to cover more analytics, monitoring and routing tests, so tell us what is missing.
+
+_Where to find it:_ [AI: MCP and Claude Code plugin](https://flintn.gitbook.io/docs/get-started/ai-integration).
+
 ##### API
 
 **One-time plans with a dynamic amount (API-only for now).** A one-time plan no longer needs a fixed price. Set a default amount on the plan, or pass the amount when you start a checkout or charge. The amount is checked against the currency's precision and limits, and it is carried through the payment, webhooks, reports and the dashboard. PayPal Pay Later works with these plans. _Action required:_ none, existing plans are unchanged.&#x20;

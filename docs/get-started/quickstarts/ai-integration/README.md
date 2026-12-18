@@ -31,11 +31,14 @@ The plugin is published at [github.com/flintpay/claude-plugin](https://github.co
 | Subscriptions | `search_subscriptions`, `get_subscription`, `list_subscription_updates`, `get_discount`, `list_retry_strategies` | — |
 | Customers | `search_customers`, `get_customer`, `list_customer_payment_methods`, `list_customer_addresses` | — |
 | Plans | `search_plans`, `get_plan` | `create_plan`, `update_plan` (drafts), `activate_plan` |
-| Checkout | — | `create_client_session` |
+| Checkout | `get_checkout_settings` | `create_client_session`, `update_checkout_settings` (payment methods, form fields, consent checkboxes) |
+| Provider accounts | `search_provider_accounts`, `get_provider_account`, `list_provider_credential_templates`, `get_provider_credentials_status` | `create_provider_account`, `update_provider_account`, `activate_provider_account` |
 | Routing | `list_provider_accounts`, `search_routing_trees`, `get_routing_tree_version`, `simulate_routing` | `create_routing_tree`, `create_routing_tree_draft`, `update_routing_tree_draft`, `activate_routing_tree_version` |
 | Webhooks | `search_webhooks`, `get_webhook` | `test_webhook_endpoint` |
 
 Capture, void and refund, and cancelling, pausing or rescheduling a subscription, are not available through MCP. Do them in the dashboard or through the API ([capture, void, refund](../../../transactions/capture-void-refund.md)); the plugin's skills help Claude write that code.
+
+Provider credentials (API keys and secrets) never pass through MCP. Enter them in the dashboard under **Provider accounts**; Claude can then check which keys are set and activate the account.
 
 ## Install
 

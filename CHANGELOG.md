@@ -3,6 +3,14 @@
 What changed for merchants in each release. The tag `vX.Y.Z` must match `version` in
 `.claude-plugin/plugin.json` and a `## X.Y.Z` heading here.
 
+## 0.2.3
+
+- The MCP servers have new tools: read and change checkout settings (payment methods, form
+  fields, consent checkboxes), and search, create, update and activate provider accounts.
+  Provider credentials are never sent through MCP; enter them in the dashboard. On
+  `flintn-prod` the new reads run without a prompt and every change asks first.
+- Bundled docs refreshed: the AI page lists the new tools.
+
 ## 0.2.2
 
 - Bundled docs refreshed: the AI section is now one page about the Flintn MCP servers and this
